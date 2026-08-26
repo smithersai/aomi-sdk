@@ -97,8 +97,8 @@ options:
 
 - *One opaque dynamic target for everything* (cache only verdict and
   declared deliverables): correct but useless — any source edit rebuilds
-  all 37 crates, and CI's changed-app detection is exactly the workaround
-  this model makes unnecessary.
+  all 35 app crates, and CI's changed-app detection is exactly the
+  workaround this model makes unnecessary.
 - *Unstable unit graphs* (re-derive per-crate targets from
   `cargo metadata` on every plan): the plan stops being static, which
   breaks the factory rule that every workflow has a static plan.
