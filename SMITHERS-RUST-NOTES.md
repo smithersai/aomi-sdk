@@ -70,17 +70,21 @@ Proposed (used in the full-fidelity files, each specified in one line):
   locked, offline, data })` — wraps `cargo test` (plain, not nextest;
   this repo has no nextest config).
 - `S.Cargo.Clippy({ workspace | package | crates, lib, allFeatures,
-  denyWarnings, data })` — wraps `cargo clippy`, `-- -Dwarnings` when
-  `denyWarnings`.
+  denyWarnings, locked, offline, data })` — wraps `cargo clippy`,
+  `-- -Dwarnings` when `denyWarnings`.
 - `S.Cargo.Fmt({ workspace | crates, data, changes })` — rustfmt;
   `changes` licenses `--write`.
-- `S.Cargo.Doc({ workspace, data, outDirs })` — wraps `cargo doc`.
+- `S.Cargo.Doc({ workspace, locked, offline, data, outDirs })` — wraps
+  `cargo doc`.
 - `S.Cargo.AppSet({ manifests, metadata })` — a crate set computed from
   manifest globs, filterable by `[package.metadata]`; settles to the
   same set type as `S.Go.Packages` and `S.ImportClosure`, so
   `S.Files.difference` composes (optimism's set-algebra contract).
 - `locked: true, offline: true` attrs — static dependents run
-  `--locked --offline` against the fetch resource's deliverables.
+  `--locked --offline` against the fetch resource's deliverables. Every
+  target with a `data` edge on `//sdk:fetch` carries both; `S.Cargo.Fmt`
+  is the one cargo target that does not, because rustfmt never resolves
+  dependencies.
 - `bins: [...]` on a Shell target accepting a build target as a tool edge
   (`bin: sdk.buildCli`) — optimism's linter-binary pattern, not yet in
   the loader's `Reference.Tool` union.

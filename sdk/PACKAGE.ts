@@ -54,11 +54,15 @@ const clippy = S.Cargo.Clippy({
   workspace: true,
   lib: true,
   denyWarnings: true,
+  locked: true,
+  offline: true,
   data: [srcs, fetch],
 })
 
 const doc = S.Cargo.Doc({
   workspace: true,
+  locked: true,
+  offline: true,
   data: [srcs, fetch],
   outDirs: ["//target/doc"],
 })

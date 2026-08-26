@@ -7,11 +7,14 @@ const srcs = S.Filegroup({
 })
 
 // Crate-set algebra. Every apps/<name>/Cargo.toml is its own excluded
-// workspace (the root manifest excludes all 35); S.Cargo.AppSet is the
-// crate-set surface and settles to the same set type as S.Go.Packages and
-// S.ImportClosure, so S.Files.difference composes the way it does in
-// optimism. The skip set reads [package.metadata.aomi] skip = true, the
-// compile driver's own opt-out.
+// workspace (the root manifest excludes all 35 of them); S.Cargo.AppSet is
+// the crate-set surface and settles to the same set type as S.Go.Packages
+// and S.ImportClosure, so S.Files.difference composes the way it does in
+// optimism. The skip set reads [package.metadata.aomi] skip = true. That
+// key is proposed, not existing: sdk/bin/build/compile/mod.rs discovers
+// every apps/*/Cargo.toml and has no opt-out today, so no crate sets it
+// yet and skippedApps is empty. It is here because the set difference is
+// the operator under review; see SMITHERS-RUST-NOTES.md.
 const allApps = S.Cargo.AppSet({
   manifests: S.glob(["*/Cargo.toml"]),
 })
@@ -36,12 +39,16 @@ const clippy = S.Cargo.Clippy({
   crates,
   lib: true,
   denyWarnings: true,
+  locked: true,
+  offline: true,
   data: [srcs, sdk.fetch],
 })
 
 const test = S.Cargo.Test({
   crates,
   noRun: true,
+  locked: true,
+  offline: true,
   data: [srcs, sdk.fetch],
 })
 
@@ -52,6 +59,8 @@ const test = S.Cargo.Test({
 const compile = S.Cargo.Build({
   crates,
   lib: true,
+  locked: true,
+  offline: true,
   data: [srcs, sdk.fetch],
   outDirs: ["//target", "//plugins"],
 })

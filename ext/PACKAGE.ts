@@ -29,6 +29,8 @@ const build = S.Cargo.Build({
 const clippy = S.Cargo.Clippy({
   package: "aomi-ext",
   allFeatures: true,
+  locked: true,
+  offline: true,
   data: [srcs, sdk.fetch],
 })
 
