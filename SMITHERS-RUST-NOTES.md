@@ -29,6 +29,10 @@ Exact refusal, captured 2026-08-26 from the repo root:
 $ node /Users/williamcory/flows/flows/packages/build-cli/src/main.js query '//...'
 code: query_failed
 message: "module_import_failed: evaluating the workspace's declaration modules failed: S.Cargo.Fetch is not a function"
+
+$ node /Users/williamcory/flows/flows/packages/build-cli/src/main.js graph '//...'
+code: graph_failed
+message: "module_import_failed: evaluating the workspace's declaration modules failed: S.Cargo.Fetch is not a function"
 ```
 
 The loadable entry, captured the same day from `demo/loadable/`:
