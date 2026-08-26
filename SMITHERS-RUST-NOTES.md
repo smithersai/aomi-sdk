@@ -128,6 +128,10 @@ set; `S.Files.difference(all, skipped)` subtracts the
 `[package.metadata.aomi] skip = true` crates — the same operator
 optimism applies to Go package sets. Union and intersection are the same
 surface's other two operators, unexercised here (nothing needs them yet).
+The `skip` key itself is proposed, not existing: today
+`sdk/bin/build/compile/mod.rs` compiles every `apps/*/Cargo.toml` with no
+opt-out, so the subtracted set is empty and the difference is exercised
+only as the operator under review.
 
 Composition with cargo incremental: the Smithers result cache sits above
 cargo's. A cache hit materializes the declared deliverables (the cdylib,
