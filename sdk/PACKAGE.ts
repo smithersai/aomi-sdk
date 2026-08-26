@@ -8,8 +8,8 @@ const srcs = S.Filegroup({
 // The one network step, modeled as a dynamic resource: a workflow whose
 // static deliverables (Cargo.lock and the vendored registry under
 // .cargo-home) every other cargo target consumes offline. This is the
-// node_modules rule from the factory model — dynamic install, static
-// dependents — applied to a repo that gitignores its lockfile. The verdict
+// node_modules rule from the factory model: dynamic install and static
+// dependents, applied to a repo that gitignores its lockfile. The verdict
 // plus the declared deliverables are the whole cache contract; the unit
 // graph inside the registry is deliberately opaque.
 const fetch = S.Cargo.Fetch({

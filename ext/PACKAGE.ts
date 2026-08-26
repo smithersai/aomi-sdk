@@ -10,7 +10,7 @@ const srcs = S.Filegroup({
 // compile only the features they name. The generated modules are committed
 // codegen: check mode fails on drift, --write regenerates from
 // specs/<provider>.yaml. The generator is the SDK's own CLI, so the tool
-// edge is the build target — the same pattern as optimism's linter binary.
+// edge is the build target: the same pattern as optimism's linter binary.
 const syncClients = S.Generate({
   bin: sdk.buildCli,
   args: ["gen-client", "--all"],

@@ -4,7 +4,7 @@ import { Package as root } from "./PACKAGE.js"
 
 // No mise.toml, no rust-toolchain.toml, and no committed Cargo.lock: CI
 // pins the toolchain to 1.91 (dtolnay/rust-toolchain in
-// .github/workflows/ci.yml) and the lockfile is gitignored — this is a
+// .github/workflows/ci.yml) and the lockfile is gitignored: this is a
 // library/plugin repo, so a lockfile is a build output, not API. The
 // toolchain layer takes the channel as declared text; the fetch workflow
 // (//sdk:fetch) produces the lockfile the static targets consume.

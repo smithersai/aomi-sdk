@@ -15,7 +15,7 @@ app crates, then prove the tree before opening a PR.
       `cargo clippy --workspace --lib -- -Dwarnings`. Fix what the bump
       breaks; the gates re-run after every fix round.
 - [ ] Check the plugin release contract: if the bump changes `aomi-sdk`'s
-      public ABI, `scripts/check_release_sdk.py` semantics apply — a
+      public ABI, `scripts/check_release_sdk.py` semantics apply: a
       plugin built against an SDK the host cannot load must not ship. Say
       so in the PR body when relevant.
 

@@ -9,17 +9,17 @@ nothing is faked.
 
 Full fidelity, refuses at load today:
 
-- `smithers.d.ts` — force's ambient declarations with an Aomi Rust header.
-- `WORKSPACE.ts` — `S.Rust.Toolchain` layer plus `toolchains:` list,
+- `smithers.d.ts`: force's ambient declarations with an Aomi Rust header.
+- `WORKSPACE.ts`: `S.Rust.Toolchain` layer plus `toolchains:` list,
   replacing force's runtime/packageManager pair (optimism's pattern).
 - `PACKAGE.ts` (root), `sdk/PACKAGE.ts`, `ext/PACKAGE.ts`,
-  `apps/PACKAGE.ts`, `.github/PACKAGE.ts` — the full Cargo graph.
-- `prompts/clippy-fix.md`, `prompts/dependency-update.md` — the two
+  `apps/PACKAGE.ts`, `.github/PACKAGE.ts`: the full Cargo graph.
+- `prompts/clippy-fix.md`, `prompts/dependency-update.md`: the two
   agentic lanes.
 
 Minimal loadable demo entry, loads today:
 
-- `demo/loadable/` — same slice (fmt, clippy, test, CLI build) expressed
+- `demo/loadable/`: same slice (fmt, clippy, test, CLI build) expressed
   with only implemented constructors. Exists because the full-fidelity
   files refuse; it is not a replacement for them.
 
@@ -53,40 +53,40 @@ Implemented today (used in `demo/loadable/` only):
 
 Proposed (used in the full-fidelity files, each specified in one line):
 
-- `S.Rust.Toolchain({ workspace, channel })` — workspace toolchain layer;
+- `S.Rust.Toolchain({ workspace, channel })`: workspace toolchain layer;
   version is declared text because this repo has no rust-toolchain.toml
   (CI pins 1.91). optimism's form takes `toolchain:`/`lockfile:` files.
-- `Workspace(..., { toolchains: [...] })` — layer list generalizing
+- `Workspace(..., { toolchains: [...] })`: layer list generalizing
   force's `runtime`/`packageManager` for non-JS repos. optimism agrees.
-- `S.Cargo.Fetch({ workspace, outFiles, outDirs, sandbox })` — the
+- `S.Cargo.Fetch({ workspace, outFiles, outDirs, sandbox })`: the
   network step as a declared dynamic resource: `cargo fetch` (or
   `cargo generate-lockfile && cargo fetch`) whose deliverables are
   `Cargo.lock` and the vendored registry. The only network-enabled cargo
   target in the graph.
 - `S.Cargo.Build({ workspace | package | crates, features, bins, lib,
-  locked, offline, profile, data, outDirs })` — wraps `cargo build`.
+  locked, offline, profile, data, outDirs })`: wraps `cargo build`.
   Keyed per crate (see Content keys). Never replaces cargo.
 - `S.Cargo.Test({ package | workspace | crates, features, bins, noRun,
-  locked, offline, data })` — wraps `cargo test` (plain, not nextest;
+  locked, offline, data })`: wraps `cargo test` (plain, not nextest;
   this repo has no nextest config).
 - `S.Cargo.Clippy({ workspace | package | crates, lib, allFeatures,
-  denyWarnings, locked, offline, data })` — wraps `cargo clippy`,
+  denyWarnings, locked, offline, data })`: wraps `cargo clippy`,
   `-- -Dwarnings` when `denyWarnings`.
-- `S.Cargo.Fmt({ workspace | crates, data, changes })` — rustfmt;
+- `S.Cargo.Fmt({ workspace | crates, data, changes })`: rustfmt;
   `changes` licenses `--write`.
-- `S.Cargo.Doc({ workspace, locked, offline, data, outDirs })` — wraps
+- `S.Cargo.Doc({ workspace, locked, offline, data, outDirs })`: wraps
   `cargo doc`.
-- `S.Cargo.AppSet({ manifests, metadata })` — a crate set computed from
+- `S.Cargo.AppSet({ manifests, metadata })`: a crate set computed from
   manifest globs, filterable by `[package.metadata]`; settles to the
   same set type as `S.Go.Packages` and `S.ImportClosure`, so
   `S.Files.difference` composes (optimism's set-algebra contract).
-- `locked: true, offline: true` attrs — static dependents run
+- `locked: true, offline: true` attrs: static dependents run
   `--locked --offline` against the fetch resource's deliverables. Every
   target with a `data` edge on `//sdk:fetch` carries both; `S.Cargo.Fmt`
   is the one cargo target that does not, because rustfmt never resolves
   dependencies.
 - `bins: [...]` on a Shell target accepting a build target as a tool edge
-  (`bin: sdk.buildCli`) — optimism's linter-binary pattern, not yet in
+  (`bin: sdk.buildCli`): optimism's linter-binary pattern, not yet in
   the loader's `Reference.Tool` union.
 
 ## Content keys
@@ -96,7 +96,7 @@ Chosen caching model: **static per-crate targets, keyed on content, with
 options:
 
 - *One opaque dynamic target for everything* (cache only verdict and
-  declared deliverables): correct but useless — any source edit rebuilds
+  declared deliverables): correct but useless: any source edit rebuilds
   all 35 app crates, and CI's changed-app detection is exactly the
   workaround this model makes unnecessary.
 - *Unstable unit graphs* (re-derive per-crate targets from
@@ -112,12 +112,12 @@ A cargo target's key is:
    features, `allFeatures`).
 4. The sources reachable from each crate's manifest in `cargo metadata`
    (path dependencies: `aomi-sdk`, `aomi-ext` for the apps).
-5. The relevant `Cargo.lock` dependency slice — here the lockfile is the
+5. The relevant `Cargo.lock` dependency slice: here the lockfile is the
    fetch resource's output, so the edge is `data: [sdk.fetch]` and the
    slice key is the lockfile content digest.
 6. The toolchain version (`channel: "1.91"`).
 7. Declared cargo-readable environment (`CARGO_HOME` pinned to
-   `//.cargo-home` by the compile driver) and `build.rs` inputs — this
+   `//.cargo-home` by the compile driver) and `build.rs` inputs: this
    repo has zero `build.rs` files, so no build-script key material
    exists; apps keep a CI path filter for `apps/*/build.rs` that the
    graph would turn into an input edge the day one appears.
@@ -125,7 +125,7 @@ A cargo target's key is:
 
 Set algebra for crate sets: `S.Cargo.AppSet({ manifests })` produces a
 set; `S.Files.difference(all, skipped)` subtracts the
-`[package.metadata.aomi] skip = true` crates — the same operator
+`[package.metadata.aomi] skip = true` crates: the same operator
 optimism applies to Go package sets. Union and intersection are the same
 surface's other two operators, unexercised here (nothing needs them yet).
 The `skip` key is the compile driver's existing opt-out, not a proposed
@@ -145,13 +145,13 @@ inputs. The two never disagree because `target/` is never key material.
 
 ## Edges
 
-- `data: [srcs, sdk.fetch]` — source and lockfile materialization.
-- `bin: sdk.buildCli` on `syncClients`, `pluginsLinux`, `pluginsDarwin` —
+- `data: [srcs, sdk.fetch]`: source and lockfile materialization.
+- `bin: sdk.buildCli` on `syncClients`, `pluginsLinux`, `pluginsDarwin`:
   the SDK's own CLI as a tool edge (generator identity is key material).
 - `gates: [sdk.build, sdk.test, sdk.clippy]` on `dependencyUpdate`;
-  `gates: [sdk.clippy, sdk.test]` on `clippyFix` — proof before the
+  `gates: [sdk.clippy, sdk.test]` on `clippyFix`: proof before the
   outward action.
-- `approval: "required"` on `publishSdk` and `dependencyUpdate` — crates.io
+- `approval: "required"` on `publishSdk` and `dependencyUpdate`: crates.io
   and GitHub are outward.
 - `sandbox: { network: true }` only on `sdk.fetch` and `publishSdk`.
   Everything else is confined.
@@ -162,7 +162,7 @@ inputs. The two never disagree because `target/` is never key material.
 recursion): one workflow produces the lockfile and vendored registry;
 static dependents consume them with `--locked --offline`. This is the
 factory's node_modules rule applied to Cargo, and it fits this repo
-especially well because the lockfile is gitignored — a library's
+especially well because the lockfile is gitignored: a library's
 lockfile is not API, so making it a cached build output is honest
 instead of lossy. Apps are excluded from the root workspace, so each app
 is its own lockfile domain; `aomi-build compile` already pins
@@ -211,7 +211,7 @@ From `.github/workflows/ci.yml`, `release-plugins.yml`, AGENTS.md, and
 Implemented in `@smthrs/targets` today for package mode: the Shell
 flavors, Generate, Materialize, Clean, Suite, Alias, Filegroup,
 ImportClosure, Test, Bundler.Rspack.*, Agent.Lint/Diff/Pr, Git.Commit,
-Github.Setup/Workflow/CiGen/Pr, Memory.Retain — every declaration
+Github.Setup/Workflow/CiGen/Pr, Memory.Retain: every declaration
 loads; execution exists for the Shell/Generate core and refuses with
 typed `NotImplemented` elsewhere. The Cargo namespace that exists in the
 package (`Cargo.Fmt/Clippy/Test` with `{allTargets, locked,
@@ -241,9 +241,9 @@ Changes (deltas, with reasons):
 - optimism expresses feature-gated regeneration through
   `S.Generate({ command: "cargo build ... --features ..." })`; here
   features are first-class (`features: [...]` on `S.Cargo.Build/Test`)
-  because `aomi-build`/`aomi-run` are `required-features` bins — they
+  because `aomi-build`/`aomi-run` are `required-features` bins: they
   are build products, not codegen side effects.
-- optimism's `S.Cargo.Nextest` becomes `S.Cargo.Test` — this repo has no
+- optimism's `S.Cargo.Nextest` becomes `S.Cargo.Test`: this repo has no
   nextest config and runs plain `cargo test`.
 - Added `S.Cargo.Fetch`, `S.Cargo.AppSet`, `S.Cargo.Doc`, and the
   `locked`/`offline` attrs; optimism had no fetch model and no crate-set
@@ -259,7 +259,7 @@ Changes (deltas, with reasons):
 - Crates.io yank: the next fetch re-locks and fails loudly; committed
   code still builds from cache.
 - `cargo metadata` drift (a new path dep): the key changes, one re-run,
-  no stale hits — metadata is evaluated at plan time.
+  no stale hits: metadata is evaluated at plan time.
 - Host toolchain mismatch (no 1.91 installed): rustup installs it at the
   toolchain layer; failure is at fetch/build start with the channel in
   the message, not mid-compile.
@@ -272,15 +272,15 @@ Changes (deltas, with reasons):
 1. **Does the Workspace schema grow `toolchains`, or must every
    workspace fake a JS runtime?** Blocking: the full-fidelity files
    cannot load until this lands. Highest impact for Thursday.
-2. **`S.Cargo.Fetch` and the `locked`/`offline` attrs** — is the
+2. **`S.Cargo.Fetch` and the `locked`/`offline` attrs**: is the
    fetch-as-resource model the blessed non-hermeticity pattern, or does
    the factory want vendoring (`cargo vendor`) as the deliverable?
-3. **Build targets as tool edges** (`bin: sdk.buildCli`) — needs
+3. **Build targets as tool edges** (`bin: sdk.buildCli`): needs
    `Reference.Tool` to admit target values; optimism depends on the same
    gap.
-4. **`S.Cargo.AppSet` set algebra** — is `S.Files.difference` over crate
+4. **`S.Cargo.AppSet` set algebra**: is `S.Files.difference` over crate
    sets the intended operator, or a typed `S.Cargo.difference`?
-5. **Feature/profile attrs on Cargo rules** — optimism avoided them;
+5. **Feature/profile attrs on Cargo rules**: optimism avoided them;
    this repo cannot. One of the two encodings should converge.
-6. **Agent.Pr secrets/sandbox** — restore the attrs (optimism's form) or
+6. **Agent.Pr secrets/sandbox**: restore the attrs (optimism's form) or
    migrate optimism to the schema form?
