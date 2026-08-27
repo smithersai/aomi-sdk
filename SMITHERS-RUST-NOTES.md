@@ -17,13 +17,15 @@ Full fidelity, refuses at load today:
 - `prompts/clippy-fix.md`, `prompts/dependency-update.md`: the two
   agentic lanes.
 
-Minimal loadable demo entry, loads today:
+Loader status 2026-08-27: the full-fidelity graph loads and executes
+through the flows `aomi/cargo-targets` and `aomi/multi-repo` lanes
+(`S.Rust.Toolchain`, the `toolchains` Workspace key, package-mode
+`S.Cargo.*`, `S.LocalRepository`). The `demo/loadable/` entry that stood
+in for it while the loader refused was removed the same day: the loader
+now treats an undeclared nested `WORKSPACE.ts` as a refusal, and the
+entry had no purpose once the root graph loaded.
 
-- `demo/loadable/`: same slice (fmt, clippy, test, CLI build) expressed
-  with only implemented constructors. Exists because the full-fidelity
-  files refuse; it is not a replacement for them.
-
-Exact refusal, captured 2026-08-26 from the repo root:
+Exact refusal, captured 2026-08-26 from the repo root (historical):
 
 ```
 $ node /Users/williamcory/flows/flows/packages/build-cli/src/main.js query '//...'
@@ -35,7 +37,8 @@ code: graph_failed
 message: "module_import_failed: evaluating the workspace's declaration modules failed: S.Cargo.Fetch is not a function"
 ```
 
-The loadable entry, captured the same day from `demo/loadable/`:
+The loadable entry, captured the same day from the since-removed
+`demo/loadable/`:
 
 ```
 targets[6]: //:buildCli (Shell.Build), //:clippy, //:fmt, //:test
@@ -82,7 +85,8 @@ Evidence: aomi-sdk#30, #108 and the live tree findings in the synthesis.
 
 ## Constructs and attrs used
 
-Implemented today (used in `demo/loadable/` only):
+Implemented before the Cargo surface landed (what the removed
+`demo/loadable/` entry was limited to):
 
 - `S.Shell.Test({ command, data, gates, sandbox })`
 - `S.Shell.Build({ command, data, outDirs, sandbox })`
