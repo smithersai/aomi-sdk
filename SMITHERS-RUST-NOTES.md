@@ -44,6 +44,42 @@ edges[9]: test -gates-> clippy, test -gates-> fmt, * -data-> srcs,
   prePush -deps-> clippy/fmt/test
 ```
 
+## PR-history-mined capability and contract lanes
+
+Added 2026-08-27 from the 632-PR synthesis, while preserving the honest
+`S.Cargo.Fetch` loader refusal above:
+
+- `//apps:leastPrivilegeNamespaces` runs
+  `scripts/check_namespaces.py` as an `S.Shell.Test`. It parses the 35 app
+  manifests and reports 19 read-only crates that still declare `evm-core`.
+  `//apps:narrowNamespaces` is the payload-scoped `S.Agent.Diff` fix lane,
+  gated by `//apps:compile`. Evidence: aomi-sdk#12, #13, #14, #66, #71, #86.
+- `//apps:undeclaredSecretSlot` runs
+  `scripts/check_secret_slots.py` as an `S.Shell.Test`. It resolves named
+  constants passed to `env::var` and reports the Polymarket private-key reads
+  that have no `Secret::new` slot. `//apps:declareSecretSlots` is gated by
+  `//apps:compile` and `//apps:clippy`. Evidence: aomi-sdk#47, #87.
+- `//apps:capabilitySweep` is the approval-gated `S.Agent.Pr` batch lane. It
+  cannot open until compile, clippy, and both capability lints are green.
+  Evidence: aomi-sdk#12-#14, #47, #66, #71, #86, #98, #106.
+- `//:manifestCapability` carries a new `DynManifest` block through the SDK
+  wire type, FFI, every struct literal, the dylib validator, docs, one
+  reference app, and the SDK version. Its gates are `//:sdkVersionBump`,
+  `//sdk:test`, `//sdk:testCli`, `//apps:compile`, and `//sdk:clippy`.
+  Evidence: aomi-sdk#84, #85, #87, #88, #98, #105, #108, #109.
+- `//:deployCliWireField` is the captured-payload recipe. Its deterministic
+  `//:wireShapeAliases` gate parses deploy `Deserialize` structs and requires
+  every multi-word field to accept both snake_case and camelCase. Evidence:
+  aomi-sdk#83, #94, #95, #96, #97, #101, #103, #107.
+
+Two mined target defects were also verified and fixed. `//ext:syncClients`
+now calls a real `gen-client --all --force` mode that discovers each canonical
+`ext/specs/*.yaml`; previously `GenClientArgs` rejected `--all` before any
+generation. In `.github/workflows/release-plugins.yml`, the `apps-v*` tag is
+created only in `release`, after both matrix builds, and an existing GitHub
+release is a hard failure instead of an asset-overwriting `--clobber` path.
+Evidence: aomi-sdk#30, #108 and the live tree findings in the synthesis.
+
 ## Constructs and attrs used
 
 Implemented today (used in `demo/loadable/` only):

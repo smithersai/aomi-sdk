@@ -7,9 +7,9 @@ const srcs = S.Filegroup({
 })
 const syncClients = S.Generate({
   bin: sdk.buildCli,
-  args: ["gen-client", "--all"],
+  args: ["gen-client", "--all", "--force"],
   data: [S.glob(["specs/**"])],
-  changes: ["src/**"],
+  changes: ["Cargo.toml", "specs/*.preprocessed.yaml", "src/**"],
 })
 
 const build = S.Cargo.Build({

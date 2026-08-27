@@ -113,7 +113,8 @@ fn run_existing_spec_app_flow(
 ) -> Result<()> {
     println!("=== [1/2] gen-client {platform} ===");
     crate::client::run(crate::client::GenClientArgs {
-        platform: platform.to_string(),
+        platform: Some(platform.to_string()),
+        all: false,
         spec: None,
         out: None,
         force,
