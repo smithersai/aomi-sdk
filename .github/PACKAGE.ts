@@ -125,7 +125,7 @@ const coordinate = S.Github.Workflow({
       name: "Run coordinate (this repo only)",
       env: {
         SMITHER_OPENAI_API_KEY: "${{ secrets.SMITHER_OPENAI_API_KEY }}",
-        ANTHROPIC_API_KEY: "${{ secrets.ANTHROPIC_API_KEY }}",
+        ANTHROPIC_API_KEY: "${{ secrets.SMITHER_ANTHROPIC_API_KEY }}",
         SMITHER_DISCORD_WEBHOOK_URL: "${{ secrets.SMITHER_DISCORD_WEBHOOK_URL }}",
         GH_TOKEN: "${{ github.token }}",
         PR_NUMBER: "${{ github.event.pull_request.number }}",
