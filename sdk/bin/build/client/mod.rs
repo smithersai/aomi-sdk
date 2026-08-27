@@ -1,7 +1,7 @@
 use clap::Args;
 use eyre::{Context, Result, bail};
 use progenitor::{GenerationSettings, Generator, InterfaceStyle};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use crate::spec_load;
 use crate::specs::workspace_root;
@@ -9,7 +9,12 @@ use crate::specs::workspace_root;
 #[derive(Args, Debug)]
 pub struct GenClientArgs {
     /// Platform name.
-    pub platform: String,
+    #[arg(required_unless_present = "all")]
+    pub platform: Option<String>,
+
+    /// Regenerate every shared client with a spec under ext/specs/.
+    #[arg(long, conflicts_with_all = ["platform", "spec", "out", "shared"])]
+    pub all: bool,
 
     /// Override the spec path. Defaults to apps/<platform>/openapi.yaml
     /// (or ext/specs/<platform>.yaml when --shared is set).
@@ -32,23 +37,28 @@ pub struct GenClientArgs {
 
 pub fn run(args: GenClientArgs) -> Result<()> {
     let root = workspace_root()?;
+    if args.all {
+        return run_all_shared(&root, args.force);
+    }
+
+    let platform = args
+        .platform
+        .as_deref()
+        .ok_or_else(|| eyre::eyre!("platform is required unless --all is used"))?;
     let spec_path = args.spec.clone().unwrap_or_else(|| {
         if args.shared {
             root.join("ext")
                 .join("specs")
-                .join(format!("{}.yaml", args.platform))
+                .join(format!("{platform}.yaml"))
         } else {
-            root.join("apps").join(&args.platform).join("openapi.yaml")
+            root.join("apps").join(platform).join("openapi.yaml")
         }
     });
     let out_dir = args.out.clone().unwrap_or_else(|| {
         if args.shared {
-            root.join("ext").join("src").join(&args.platform)
+            root.join("ext").join("src").join(platform)
         } else {
-            root.join("apps")
-                .join(&args.platform)
-                .join("src")
-                .join("client")
+            root.join("apps").join(platform).join("src").join("client")
         }
     });
 
@@ -82,7 +92,7 @@ pub fn run(args: GenClientArgs) -> Result<()> {
         .with_context(|| format!("failed to write {}", client_path.display()))?;
 
     let mod_path = out_dir.join("mod.rs");
-    let mod_body = generated_mod_rs(&args.platform);
+    let mod_body = generated_mod_rs(platform);
     std::fs::write(&mod_path, mod_body)
         .with_context(|| format!("failed to write {}", mod_path.display()))?;
 
@@ -91,23 +101,23 @@ pub fn run(args: GenClientArgs) -> Result<()> {
 
     let detected = detect_generated_deps(&formatted);
     if args.shared {
-        let updated = wire_into_ext(&root, &args.platform, &detected)?;
+        let updated = wire_into_ext(&root, platform, &detected)?;
         if updated.cargo_toml {
             println!(
                 "✓ updated ext/Cargo.toml feature `{}` ({})",
-                args.platform,
+                platform,
                 detected.feature_deps().join(", ")
             );
         }
         if updated.lib_rs {
-            println!("✓ added `pub mod {}` to ext/src/lib.rs", args.platform);
+            println!("✓ added `pub mod {platform}` to ext/src/lib.rs");
         }
     } else {
-        let updated = wire_into_app(&root, &args.platform, &detected)?;
+        let updated = wire_into_app(&root, platform, &detected)?;
         if updated {
             println!(
                 "✓ updated apps/{}/Cargo.toml deps ({})",
-                args.platform,
+                platform,
                 detected
                     .feature_deps()
                     .into_iter()
@@ -116,6 +126,39 @@ pub fn run(args: GenClientArgs) -> Result<()> {
                     .join(", ")
             );
         }
+    }
+    Ok(())
+}
+
+fn run_all_shared(root: &Path, force: bool) -> Result<()> {
+    let specs_dir = root.join("ext").join("specs");
+    let mut platforms = std::fs::read_dir(&specs_dir)
+        .with_context(|| format!("failed to read {}", specs_dir.display()))?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| {
+            path.extension()
+                .is_some_and(|extension| extension == "yaml")
+        })
+        .filter_map(|path| {
+            let stem = path.file_stem()?.to_str()?;
+            (!stem.ends_with(".preprocessed")).then(|| stem.to_string())
+        })
+        .collect::<Vec<_>>();
+    platforms.sort();
+    if platforms.is_empty() {
+        bail!("no shared client specs found under {}", specs_dir.display());
+    }
+
+    for platform in platforms {
+        println!("=== gen-client {platform} (shared) ===");
+        run(GenClientArgs {
+            platform: Some(platform),
+            all: false,
+            spec: None,
+            out: None,
+            force,
+            shared: true,
+        })?;
     }
     Ok(())
 }
@@ -330,4 +373,35 @@ fn generated_mod_rs(platform: &str) -> String {
          pub mod client;\n\n\
          pub use client::*;\n"
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clap::Parser;
+
+    #[derive(Parser)]
+    struct Harness {
+        #[command(flatten)]
+        args: GenClientArgs,
+    }
+
+    #[test]
+    fn gen_client_requires_a_platform_without_all() {
+        assert!(Harness::try_parse_from(["test"]).is_err());
+        let parsed = Harness::try_parse_from(["test", "dune", "--shared", "--force"])
+            .expect("single-platform arguments should parse");
+        assert_eq!(parsed.args.platform.as_deref(), Some("dune"));
+        assert!(!parsed.args.all);
+    }
+
+    #[test]
+    fn gen_client_all_is_shared_and_rejects_a_platform() {
+        let parsed = Harness::try_parse_from(["test", "--all", "--force"])
+            .expect("all-shared arguments should parse");
+        assert!(parsed.args.platform.is_none());
+        assert!(parsed.args.all);
+        assert!(Harness::try_parse_from(["test", "dune", "--all"]).is_err());
+        assert!(Harness::try_parse_from(["test", "--all", "--shared"]).is_err());
+    }
 }

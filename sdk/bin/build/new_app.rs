@@ -54,7 +54,8 @@ pub fn run(args: NewAppArgs) -> Result<()> {
     println!();
     println!("=== [2/3] gen-client {platform} ===");
     crate::client::run(GenClientArgs {
-        platform: platform.clone(),
+        platform: Some(platform.clone()),
+        all: false,
         spec: None,
         out: None,
         force: args.force,
