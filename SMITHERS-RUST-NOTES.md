@@ -78,10 +78,14 @@ Added 2026-08-27 from the 632-PR synthesis, while preserving the honest
 Two mined target defects were also verified and fixed. `//ext:syncClients`
 now calls a real `gen-client --all --force` mode that discovers each canonical
 `ext/specs/*.yaml`; previously `GenClientArgs` rejected `--all` before any
-generation. In `.github/workflows/release-plugins.yml`, the `apps-v*` tag is
-created only in `release`, after both matrix builds, and an existing GitHub
-release is a hard failure instead of an asset-overwriting `--clobber` path.
-Evidence: aomi-sdk#30, #108 and the live tree findings in the synthesis.
+generation. The release ordering defect (the `apps-v*` tag pushed in
+`resolve` before either cross-target build, and `--clobber` rewriting an
+"immutable" release's assets) was fixed in the hand-written
+`release-plugins.yml`; that file has since been replaced by the
+`//.github:releasePlugins` generator declaration, which must express the
+same order (tag only in `release`, after both matrix builds; an existing
+release is a hard failure). Evidence: aomi-sdk#30, #108 and the live tree
+findings in the synthesis.
 
 ## Constructs and attrs used
 
