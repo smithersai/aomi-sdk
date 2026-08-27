@@ -86,11 +86,88 @@ const dependencyUpdate = S.Agent.Pr({
   maxRounds: 3,
 })
 
+// A DynManifest capability is a public SDK change, not a one-file type edit:
+// the validator, every struct literal, one reference app, compatibility docs,
+// and the SDK version must move together (#84/#85, #98, #105).
+const manifestCapability = S.Agent.Diff({
+  agent: S.Agents.sol,
+  prompt: S.file("prompts/manifest-capability.md"),
+  payload: {
+    capability: S.Input.String(
+      "field name, type, optional|required, what the host enforces, which reference app exercises it",
+    ),
+    version: S.Input.Optional(
+      S.Input.String("target SDK version; omit to derive: major for a public required field"),
+    ),
+  },
+  data: [
+    srcs,
+    sdk.srcs,
+    S.glob([
+      "sdk/bin/build/compile/validate.rs",
+      "sdk/tests/**",
+      "docs/sdk-version-compatibility.md",
+      "apps/jupiter/src/lib.rs",
+      "apps/world-markets/src/lib.rs",
+    ]),
+  ],
+  changes: [
+    "sdk/Cargo.toml",
+    "sdk/src/**",
+    "sdk/tests/**",
+    "sdk/bin/build/**",
+    "docs/**",
+    "apps/*/src/lib.rs",
+  ],
+  gates: [sdkVersionBump, sdk.test, sdk.testCli, apps.compile, sdk.clippy],
+  maxRounds: 3,
+})
+
+// The deploy CLI straddles backend snake_case and Builder camelCase. This
+// deterministic source check prevents a successful server action from failing
+// locally while decoding its response (#94-#96).
+const wireShapeAliases = S.Shell.Test({
+  bin: S.Host.bin("python3"),
+  args: ["scripts/check_wire_shape_aliases.py"],
+  data: [
+    S.file("//scripts/check_wire_shape_aliases.py"),
+    S.file("//sdk/bin/build/deploy/types.rs"),
+  ],
+})
+
+const deployCliWireField = S.Agent.Diff({
+  agent: S.Agents.luna,
+  prompt: S.file("prompts/deploy-cli-wire-field.md"),
+  payload: {
+    payload: S.Input.String("the live payload that failed (JSON) and the operation it came from"),
+  },
+  data: [
+    S.glob([
+      "sdk/bin/build/deploy/**",
+      "sdk/bin/build/main.rs",
+      "docs/aomi-build.md",
+      "docs/community-deployment.md",
+      "README.md",
+    ]),
+  ],
+  changes: [
+    "sdk/bin/build/deploy/**",
+    "sdk/bin/build/main.rs",
+    "docs/aomi-build.md",
+    "docs/community-deployment.md",
+    "README.md",
+  ],
+  gates: [sdk.testCli, sdk.clippy, wireShapeAliases],
+  maxRounds: 2,
+})
+
 export const Package = S.Package({
   targets: {
     ci,
     clippyFix,
     dependencyUpdate,
+    deployCliWireField,
+    manifestCapability,
     pluginsDarwin,
     pluginsLinux,
     prePush,
@@ -99,5 +176,6 @@ export const Package = S.Package({
     releaseSdkGuard,
     sdkVersionBump,
     srcs,
+    wireShapeAliases,
   },
 })
